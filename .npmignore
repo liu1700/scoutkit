@@ -1,0 +1,11 @@
+# Source & dev config are not shipped — only dist/ (see package.json "files").
+src/
+bin/
+test/
+examples/
+.github/
+tsconfig.json
+tsup.config.ts
+vitest.config.ts
+.env
+*.tsbuildinfo

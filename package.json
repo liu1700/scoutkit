@@ -1,0 +1,96 @@
+{
+  "name": "scoutkit",
+  "version": "0.1.0",
+  "description": "Ready-to-use, tool-call-wrapped data-source clients for AI agents — Twitter/X (twitterapi.io), YouTube, Reddit, Hacker News, Google SERP (Serper), Exa, Tavily, and Apify (TikTok). Framework-agnostic core with Vercel AI SDK, OpenAI, Anthropic, and MCP adapters. Keys load from .env.",
+  "keywords": [
+    "ai",
+    "agent",
+    "agents",
+    "tool-calling",
+    "function-calling",
+    "llm",
+    "mcp",
+    "vercel-ai-sdk",
+    "openai",
+    "anthropic",
+    "twitter",
+    "youtube",
+    "reddit",
+    "hacker-news",
+    "serper",
+    "serp",
+    "exa",
+    "tavily",
+    "apify",
+    "tiktok",
+    "search",
+    "web-research"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": "liu1700 <liu170045@gmail.com>",
+  "homepage": "https://github.com/liu1700/scoutkit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liu1700/scoutkit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/liu1700/scoutkit/issues"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "bin": {
+    "scoutkit-mcp": "./dist/bin/scoutkit-mcp.cjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "mcp": "tsx bin/scoutkit-mcp.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "zod": "^3.24.1",
+    "zod-to-json-schema": "^3.24.1"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": ">=1.0.0",
+    "ai": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "ai": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.13.0",
+    "@types/node": "^20.17.0",
+    "ai": "^4.3.0",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
