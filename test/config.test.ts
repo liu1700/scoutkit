@@ -34,6 +34,13 @@ describe("config/env", () => {
     expect(requireConfig("exaApiKey")).toBe("abc123");
   });
 
+  it("configure() supports Xquik keys for TweetClaw-compatible tools", () => {
+    configure({ xquikApiKey: "xq_test", xquikBaseUrl: "https://xquik.example" });
+    const cfg = getConfig();
+    expect(cfg.xquikApiKey).toBe("xq_test");
+    expect(cfg.xquikBaseUrl).toBe("https://xquik.example");
+  });
+
   it("requireConfig() throws MissingKeyError for an unset key", () => {
     // Make this hermetic: ensure neither configure() nor the environment can
     // supply the key, so the missing-credential path is what we actually test.

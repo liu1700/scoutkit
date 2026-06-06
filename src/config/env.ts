@@ -46,6 +46,10 @@ export interface ScoutkitConfig {
   redditClientSecret?: string;
   /** Reddit User-Agent string. Env: REDDIT_USER_AGENT. */
   redditUserAgent?: string;
+  /** Xquik API key for TweetClaw-compatible X/Twitter reads. Env: XQUIK_API_KEY. */
+  xquikApiKey?: string;
+  /** Optional Xquik-compatible API base URL. Env: XQUIK_BASE_URL. */
+  xquikBaseUrl?: string;
 }
 
 let overrides: Partial<ScoutkitConfig> = {};
@@ -77,6 +81,8 @@ export function getConfig(): ScoutkitConfig {
     redditClientId: overrides.redditClientId ?? readEnv("REDDIT_CLIENT_ID"),
     redditClientSecret: overrides.redditClientSecret ?? readEnv("REDDIT_CLIENT_SECRET"),
     redditUserAgent: overrides.redditUserAgent ?? readEnv("REDDIT_USER_AGENT"),
+    xquikApiKey: overrides.xquikApiKey ?? readEnv("XQUIK_API_KEY"),
+    xquikBaseUrl: overrides.xquikBaseUrl ?? readEnv("XQUIK_BASE_URL"),
   };
 }
 
@@ -91,6 +97,8 @@ const ENV_NAME: Record<keyof ScoutkitConfig, string> = {
   redditClientId: "REDDIT_CLIENT_ID",
   redditClientSecret: "REDDIT_CLIENT_SECRET",
   redditUserAgent: "REDDIT_USER_AGENT",
+  xquikApiKey: "XQUIK_API_KEY",
+  xquikBaseUrl: "XQUIK_BASE_URL",
 };
 
 /** Resolve a single required credential or throw a clear MissingKeyError. */
