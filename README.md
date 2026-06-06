@@ -2,7 +2,7 @@
 
 **Tool-call-ready, normalized data-source clients for AI agents.**
 
-Stop re-writing the same API client in every agent project. scoutkit gives you battle-tested, normalized, tool-call-ready clients for the data sources AI agents actually need — Twitter/X, YouTube, Reddit, Hacker News, Google SERP, Exa, Tavily, and TikTok (via Apify). It consolidates the provider clients the author kept rebuilding by hand across several agent projects into one framework-agnostic library, then ships first-class adapters for the Vercel AI SDK, OpenAI, Anthropic, and MCP.
+Stop re-writing the same API client in every agent project. scoutkit gives you battle-tested, normalized, tool-call-ready clients for the data sources AI agents actually need — Twitter/X, TweetClaw/Xquik, YouTube, Reddit, Hacker News, Google SERP, Exa, Tavily, and TikTok (via Apify). It consolidates the provider clients the author kept rebuilding by hand across several agent projects into one framework-agnostic library, then ships first-class adapters for the Vercel AI SDK, OpenAI, Anthropic, and MCP.
 
 Every client returns clean, well-typed shapes (no raw upstream JSON), reads credentials from a single config module, and routes through a resilient `fetch` with per-attempt timeouts and bounded retries — so flaky upstream APIs don't surface intermittent 502s and timeouts to your agent.
 
@@ -10,7 +10,7 @@ Every client returns clean, well-typed shapes (no raw upstream JSON), reads cred
 
 ## Features
 
-- **16 ready-to-use tools** across 8 sources, exposed as a single flat registry.
+- **18 ready-to-use tools** across 9 sources, exposed as a single flat registry.
 - **Normalized return types.** Each client maps the provider's response to a documented TypeScript type — no `any`, no raw envelopes leaking into your prompts.
 - **Framework-agnostic core, adapters on top.** One `ScoutTool` shape converts to Vercel AI SDK tools, OpenAI/Anthropic tool definitions, or an MCP server.
 - **Runtime-agnostic.** Pure `fetch` / `URL` / `AbortSignal`. Runs on Node `>=18` and Bun, no native deps.
@@ -54,6 +54,8 @@ Every credential is **optional**. A client throws a clear `MissingKeyError` only
 | Env var | What it is | Where to get the key | Tools that need it |
 | --- | --- | --- | --- |
 | `TWITTERAPI_KEY` | Twitter/X access via **twitterapi.io** (not the official X API) | <https://twitterapi.io> | `twitter_search`, `twitter_user_tweets`, `twitter_list_tweets`, `twitter_user_info` |
+| `XQUIK_API_KEY` | TweetClaw-compatible X/Twitter reads via Xquik | <https://dashboard.xquik.com> | `tweetclaw_search_tweets`, `tweetclaw_user_info` |
+| `XQUIK_BASE_URL` | Optional self-hosted Xquik-compatible base URL | you choose it; defaults to <https://xquik.com> | `tweetclaw_search_tweets`, `tweetclaw_user_info` |
 | `YOUTUBE_API_KEY` | YouTube Data API v3 key | <https://console.cloud.google.com> (enable *YouTube Data API v3*) | `youtube_search_channels`, `youtube_channel_videos`, `youtube_discover_channels` |
 | `SERPER_API_KEY` | Google SERP via **Serper** | <https://serper.dev> | `google_search` |
 | `EXA_API_KEY` | Exa semantic / neural web search | <https://exa.ai> | `exa_search`, `semantic_search` |
@@ -198,7 +200,7 @@ for (const block of message.content) {
 
 ## Tools
 
-All 16 tools, in registry order:
+All 18 tools, in registry order:
 
 | Tool | Source | What it does | Key needed | Rough cost |
 | --- | --- | --- | --- | --- |
@@ -206,6 +208,8 @@ All 16 tools, in registry order:
 | `twitter_user_tweets` | Twitter / X (twitterapi.io) | Fetch a user's latest tweets | `TWITTERAPI_KEY` | Paid, per tweet returned |
 | `twitter_list_tweets` | Twitter / X (twitterapi.io) | Fetch tweets from a List | `TWITTERAPI_KEY` | Paid, per tweet returned |
 | `twitter_user_info` | Twitter / X (twitterapi.io) | Look up a profile (bio, follower counts) | `TWITTERAPI_KEY` | Paid, per request |
+| `tweetclaw_search_tweets` | TweetClaw / Xquik | Search tweets by X query, matching the OpenClaw TweetClaw read path | `XQUIK_API_KEY` | Account-backed Xquik usage |
+| `tweetclaw_user_info` | TweetClaw / Xquik | Look up an X/Twitter profile by username | `XQUIK_API_KEY` | Account-backed Xquik usage |
 | `youtube_search_channels` | YouTube Data API v3 | Search channels by keyword | `YOUTUBE_API_KEY` | Free within daily quota |
 | `youtube_channel_videos` | YouTube Data API v3 | List a channel's recent videos | `YOUTUBE_API_KEY` | Free within daily quota |
 | `youtube_discover_channels` | YouTube Data API v3 | Discover channels around a topic | `YOUTUBE_API_KEY` | Free within daily quota |
@@ -218,6 +222,25 @@ All 16 tools, in registry order:
 | `tavily_search` | Tavily | Web search with answer synthesis | `TAVILY_API_KEY` | Per Tavily plan |
 | `semantic_search` | Exa → Tavily | Semantic search via Exa, falling back to Tavily | `EXA_API_KEY` and/or `TAVILY_API_KEY` | ~$0.005 / call |
 | `tiktok_profiles` | TikTok (via Apify) | Scrape TikTok profiles & recent posts | `APIFY_TOKEN` | ~$0.30 / 1k posts |
+
+### TweetClaw / OpenClaw companion
+
+The `tweetclaw_*` tools use Xquik's public API directly so Scoutkit agents can
+run outside OpenClaw. If your agent runs inside OpenClaw, install the native
+TweetClaw plugin instead and let OpenClaw handle local tool approvals and secret
+injection:
+
+```bash
+openclaw plugins install @xquik/tweetclaw
+openclaw config set plugins.entries.tweetclaw.config.apiKey "$XQUIK_API_KEY"
+openclaw config set tools.alsoAllow '["explore", "tweetclaw"]'
+```
+
+Use Scoutkit's `tweetclaw_search_tweets` and `tweetclaw_user_info` when you want
+normalized read tools in a framework adapter. Use the OpenClaw plugin when the
+workflow needs TweetClaw's broader catalog, including search tweet replies,
+follower export, media workflows, monitors, webhooks, giveaway draws, or
+approval-gated post tweet and post reply actions.
 
 > Costs are approximate and depend on your provider plan and request size. Treat them as rough order-of-magnitude guidance, not a quote.
 

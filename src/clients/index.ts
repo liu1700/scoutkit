@@ -5,11 +5,12 @@
  * can `import { searchTweets, exaSearch, ... } from "scoutkit/clients"` without
  * reaching into individual files.
  *
- * Export names are unique across all nine modules, so a flat `export *` per
+ * Export names are unique across all ten modules, so a flat `export *` per
  * module is collision-free.
  */
 
 export * from "./twitter";
+export * from "./tweetclaw";
 export * from "./youtube";
 export * from "./reddit";
 export * from "./hackernews";

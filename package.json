@@ -1,7 +1,7 @@
 {
   "name": "scoutkit",
   "version": "0.1.0",
-  "description": "Ready-to-use, tool-call-wrapped data-source clients for AI agents — Twitter/X (twitterapi.io), YouTube, Reddit, Hacker News, Google SERP (Serper), Exa, Tavily, and Apify (TikTok). Framework-agnostic core with Vercel AI SDK, OpenAI, Anthropic, and MCP adapters. Keys load from .env.",
+  "description": "Ready-to-use, tool-call-wrapped data-source clients for AI agents — Twitter/X (twitterapi.io), TweetClaw/Xquik, YouTube, Reddit, Hacker News, Google SERP (Serper), Exa, Tavily, and Apify (TikTok). Framework-agnostic core with Vercel AI SDK, OpenAI, Anthropic, and MCP adapters. Keys load from .env.",
   "keywords": [
     "ai",
     "agent",
@@ -14,6 +14,9 @@
     "openai",
     "anthropic",
     "twitter",
+    "tweetclaw",
+    "xquik",
+    "openclaw",
     "youtube",
     "reddit",
     "hacker-news",

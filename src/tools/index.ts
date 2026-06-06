@@ -12,6 +12,7 @@
 import type { ScoutTool } from "./types";
 
 import { twitterTools } from "./twitter";
+import { tweetClawTools } from "./tweetclaw";
 import { youtubeTools } from "./youtube";
 import { redditTools } from "./reddit";
 import { hackernewsTools } from "./hackernews";
@@ -21,6 +22,7 @@ import { tiktokTools } from "./tiktok";
 
 // Re-export every individual tool and group array from each module.
 export * from "./twitter";
+export * from "./tweetclaw";
 export * from "./youtube";
 export * from "./reddit";
 export * from "./hackernews";
@@ -31,6 +33,7 @@ export * from "./tiktok";
 /** Every tool exposed by scoutkit, in provider order. */
 export const allTools: ScoutTool[] = [
   ...twitterTools,
+  ...tweetClawTools,
   ...youtubeTools,
   ...redditTools,
   ...hackernewsTools,
@@ -55,6 +58,7 @@ export const toolNames: string[] = allTools.map((tool) => tool.name);
 /** Tools grouped by their source provider, for selective registration. */
 export const toolGroups = {
   twitter: twitterTools,
+  tweetclaw: tweetClawTools,
   youtube: youtubeTools,
   reddit: redditTools,
   hackernews: hackernewsTools,

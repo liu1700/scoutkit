@@ -2,7 +2,8 @@
  * scoutkit — root public API barrel.
  *
  * Ready-to-use, tool-call-wrapped data-source clients for AI agents
- * (Twitter/X, YouTube, Reddit, Hacker News, Google SERP, Exa, Tavily, Apify),
+ * (Twitter/X, TweetClaw/Xquik, YouTube, Reddit, Hacker News, Google SERP,
+ * Exa, Tavily, Apify),
  * a framework-agnostic tool registry, and adapters for the Vercel AI SDK,
  * OpenAI, Anthropic, and MCP.
  *

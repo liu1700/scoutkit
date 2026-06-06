@@ -8,6 +8,8 @@ const EXPECTED_NAMES = [
   "twitter_user_tweets",
   "twitter_list_tweets",
   "twitter_user_info",
+  "tweetclaw_search_tweets",
+  "tweetclaw_user_info",
   "youtube_search_channels",
   "youtube_channel_videos",
   "youtube_discover_channels",
@@ -23,9 +25,9 @@ const EXPECTED_NAMES = [
 ] as const;
 
 describe("tools registry", () => {
-  it("exposes exactly 16 tools", () => {
-    expect(allTools).toHaveLength(16);
-    expect(EXPECTED_NAMES).toHaveLength(16);
+  it("exposes exactly 18 tools", () => {
+    expect(allTools).toHaveLength(18);
+    expect(EXPECTED_NAMES).toHaveLength(18);
   });
 
   it("registers every expected tool name (set-equality)", () => {
