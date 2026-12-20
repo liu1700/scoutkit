@@ -1,18 +1,33 @@
-import { requireConfig } from "../config/env";
+import { getConfig, requireConfig } from "../config/env";
 import { resilientFetch } from "../core/fetch";
 import { ApiError } from "../core/errors";
 
-/**
- * twitterapi.io client — search tweets, fetch a user's recent tweets, fetch
- * tweets from a list, and resolve user profiles.
- *
- * Faithful port of signalForge's `twitter-client.ts` (search / last-tweets /
- * list) plus plori-mcn's Go `getUserInfo` + `quoteCount` mapping. Provider
- * label for errors is "twitterapi.io".
- */
+/** Bind the host and key once per operation, including all cursor pages. */
+function connection() {
+  const key = getConfig().blipbirdApiKey?.trim();
+  return key
+    ? { provider: "blipbird", origin: "https://api.blipbird.com", key }
+    : { provider: "twitterapi.io", origin: "https://api.twitterapi.io", key: requireConfig("twitterApiKey") };
+}
 
-const PROVIDER = "twitterapi.io";
-const BASE_URL = "https://api.twitterapi.io";
+async function read(client: ReturnType<typeof connection>, url: URL, signal?: AbortSignal) {
+  const res = await resilientFetch(url.toString(), {
+    method: "GET",
+    headers: { "X-API-Key": client.key },
+    signal,
+    redirect: "error",
+    // Don't repeat a potentially billable read after a network failure.
+    retries: client.provider === "blipbird" ? 0 : undefined,
+  });
+  if (!res.ok) {
+    throw new ApiError(client.provider, res.status, res.statusText, await res.text());
+  }
+  const body = await res.json();
+  if (body?.status === "error") {
+    throw new ApiError(client.provider, res.status, "Lookup failed", String(body.message || body.msg || ""));
+  }
+  return body;
+}
 
 /** A normalized tweet returned by every tweet-producing endpoint. */
 export interface Tweet {
@@ -77,10 +92,6 @@ interface Page {
   next_cursor: string | null;
 }
 
-function authHeaders(): Record<string, string> {
-  return { "X-API-Key": requireConfig("twitterApiKey") };
-}
-
 function mapTweet(t: RawTweet): Tweet {
   return {
     id: t.id,
@@ -105,30 +116,24 @@ function mapTweet(t: RawTweet): Tweet {
  * next_cursor }; /user/last_tweets and /list/tweets wrap tweets under .data.
  */
 async function request(
+  client: ReturnType<typeof connection>,
   path: string,
   params: Record<string, string>,
   signal?: AbortSignal,
 ): Promise<Page> {
-  const url = new URL(path, BASE_URL);
+  const url = new URL(path, client.origin);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
 
-  const res = await resilientFetch(url.toString(), {
-    method: "GET",
-    headers: authHeaders(),
-    signal,
-  });
-  if (!res.ok) {
-    throw new ApiError(PROVIDER, res.status, res.statusText, await res.text());
-  }
-
-  const j = (await res.json()) as {
+  const j = await read(client, url, signal) as {
     tweets?: RawTweet[];
     data?: { tweets?: RawTweet[] };
     has_next_page?: boolean;
     next_cursor?: string | null;
   };
+  const tweets = j.tweets ?? j.data?.tweets;
+  if (!Array.isArray(tweets)) throw new ApiError(client.provider, 200, "Missing tweets", "");
   return {
-    tweets: j.tweets ?? j.data?.tweets ?? [],
+    tweets,
     has_next_page: j.has_next_page ?? false,
     next_cursor: j.next_cursor ?? null,
   };
@@ -144,12 +149,16 @@ async function paginate(
   maxResults: number,
   signal?: AbortSignal,
 ): Promise<RawTweet[]> {
+  const client = connection();
+  const seen = new Set<string>();
   const out: RawTweet[] = [];
   let cursor = "";
   for (let pageNum = 0; pageNum < 5; pageNum++) {
-    const page = await request(path, { ...baseParams, cursor }, signal);
+    const page = await request(client, path, { ...baseParams, cursor }, signal);
     out.push(...(page.tweets || []));
     if (out.length >= maxResults || !page.has_next_page || !page.next_cursor) break;
+    if (seen.has(page.next_cursor)) break;
+    seen.add(page.next_cursor);
     cursor = page.next_cursor;
   }
   return out;
@@ -171,6 +180,7 @@ export async function searchTweets(opts: {
 }): Promise<Tweet[]> {
   const { query, queryType = "Latest", maxResults = 20, minLikes = 0, signal } = opts;
   const page = await request(
+    connection(),
     "/twitter/tweet/advanced_search",
     { query, queryType, cursor: "" },
     signal,
@@ -211,20 +221,13 @@ export async function getUserInfo(opts: {
   signal?: AbortSignal;
 }): Promise<TwitterUserInfo> {
   const { userName, signal } = opts;
-  const url = new URL("/twitter/user/info", BASE_URL);
+  const client = connection();
+  const url = new URL("/twitter/user/info", client.origin);
   url.searchParams.set("userName", userName);
 
-  const res = await resilientFetch(url.toString(), {
-    method: "GET",
-    headers: authHeaders(),
-    signal,
-  });
-  if (!res.ok) {
-    throw new ApiError(PROVIDER, res.status, res.statusText, await res.text());
-  }
-
-  const j = (await res.json()) as { data?: RawUserInfo };
-  const d = j.data ?? {};
+  const j = await read(client, url, signal) as { data?: RawUserInfo };
+  if (!j.data?.id) throw new ApiError(client.provider, 200, "Missing user profile", "");
+  const d = j.data;
   return {
     id: d.id || "",
     name: d.name || "",

@@ -8,7 +8,7 @@ import {
 } from "../clients/twitter";
 
 /**
- * Search recent or top tweets matching a query via twitterapi.io advanced
+ * Search recent or top tweets matching a query via advanced
  * search. Returns an array of normalized tweets (id, url, text, author,
  * engagement counts, createdAt). Use to find tweets about a topic, keyword,
  * or hashtag.
@@ -16,7 +16,7 @@ import {
 export const twitterSearchTool = defineTool({
   name: "twitter_search",
   description:
-    "Search Twitter/X for tweets matching a query using twitterapi.io advanced search. Returns normalized tweets with author handle, engagement counts (likes, retweets, replies, quotes, views), and timestamps. Use to find tweets about a topic, keyword, or hashtag.",
+    "Search Twitter/X for tweets matching a query using advanced search. Returns normalized tweets with author handle, engagement counts (likes, retweets, replies, quotes, views), and timestamps. Use to find tweets about a topic, keyword, or hashtag.",
   inputSchema: z.object({
     query: z
       .string()
@@ -131,7 +131,7 @@ export const twitterUserInfoTool = defineTool({
   tags: ["social"],
 });
 
-/** All Twitter/X tools backed by the twitterapi.io client. */
+/** All Twitter/X tools backed by the configured X client. */
 export const twitterTools = [
   twitterSearchTool,
   twitterUserTweetsTool,

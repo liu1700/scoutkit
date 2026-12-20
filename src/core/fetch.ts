@@ -5,6 +5,7 @@ const TRANSIENT_STATUS = new Set([408, 429, 500, 502, 503, 504]);
 
 export interface ResilientFetchOptions {
   method?: string;
+  redirect?: RequestRedirect;
   headers?: Record<string, string>;
   body?: string;
   /** Caller's abort signal, combined with the per-attempt timeout. */
@@ -43,7 +44,7 @@ export async function resilientFetch(
     const combined = AbortSignal.any(signals);
 
     try {
-      const response = await fetch(url, { method, headers, body, signal: combined });
+      const response = await fetch(url, { method, headers, body, signal: combined, redirect: options?.redirect });
 
       if (TRANSIENT_STATUS.has(response.status) && attempt < retries) {
         await sleep(backoffMs(attempt, response), signal);

@@ -53,7 +53,7 @@ Every credential is **optional**. A client throws a clear `MissingKeyError` only
 
 | Env var | What it is | Where to get the key | Tools that need it |
 | --- | --- | --- | --- |
-| `TWITTERAPI_KEY` | Twitter/X access via **twitterapi.io** (not the official X API) | <https://twitterapi.io> | `twitter_search`, `twitter_user_tweets`, `twitter_list_tweets`, `twitter_user_info` |
+| `SCOUTKIT_BLIPBIRD_API_KEY` | Opt in to X reads via Blipbird | Separate provider key | `twitter_search`, `twitter_user_tweets`, `twitter_list_tweets`, `twitter_user_info` |
 | `YOUTUBE_API_KEY` | YouTube Data API v3 key | <https://console.cloud.google.com> (enable *YouTube Data API v3*) | `youtube_search_channels`, `youtube_channel_videos`, `youtube_discover_channels` |
 | `SERPER_API_KEY` | Google SERP via **Serper** | <https://serper.dev> | `google_search` |
 | `EXA_API_KEY` | Exa semantic / neural web search | <https://exa.ai> | `exa_search`, `semantic_search` |
@@ -63,6 +63,8 @@ Every credential is **optional**. A client throws a clear `MissingKeyError` only
 | `REDDIT_CLIENT_SECRET` | Reddit OAuth client secret | same Reddit app as above | `reddit_search`, `reddit_subreddit_hot`, `reddit_thread` |
 | `REDDIT_USER_AGENT` | Reddit-required User-Agent string, e.g. `scoutkit/0.1 by u/you` | you choose it | `reddit_search`, `reddit_subreddit_hot`, `reddit_thread` |
 | _(none)_ | Hacker News search via Algolia | — | `hackernews_search` |
+
+TwitterAPI.io has shut down. Set `SCOUTKIT_BLIPBIRD_API_KEY` or call `configure({ blipbirdApiKey: key })` to switch all four X tools. A nonempty value takes precedence over both legacy keys. Search reads one page, user and list feeds up to five. Live reads can bill for all returned records before local filtering. Remove the new key and restart to undo the switch.
 
 Back-compat aliases are also accepted: `TWITTER_API_KEY` for `TWITTERAPI_KEY`, and `APIFY_API_TOKEN` for `APIFY_TOKEN`.
 
@@ -202,10 +204,10 @@ All 16 tools, in registry order:
 
 | Tool | Source | What it does | Key needed | Rough cost |
 | --- | --- | --- | --- | --- |
-| `twitter_search` | Twitter / X (twitterapi.io) | Search recent tweets by query | `TWITTERAPI_KEY` | Paid, per tweet returned |
-| `twitter_user_tweets` | Twitter / X (twitterapi.io) | Fetch a user's latest tweets | `TWITTERAPI_KEY` | Paid, per tweet returned |
-| `twitter_list_tweets` | Twitter / X (twitterapi.io) | Fetch tweets from a List | `TWITTERAPI_KEY` | Paid, per tweet returned |
-| `twitter_user_info` | Twitter / X (twitterapi.io) | Look up a profile (bio, follower counts) | `TWITTERAPI_KEY` | Paid, per request |
+| `twitter_search` | Twitter / X | Search recent tweets by query | `SCOUTKIT_BLIPBIRD_API_KEY` | Paid, per tweet returned |
+| `twitter_user_tweets` | Twitter / X | Fetch a user's latest tweets | `SCOUTKIT_BLIPBIRD_API_KEY` | Paid, per tweet returned |
+| `twitter_list_tweets` | Twitter / X | Fetch tweets from a List | `SCOUTKIT_BLIPBIRD_API_KEY` | Paid, per tweet returned |
+| `twitter_user_info` | Twitter / X | Look up a profile (bio, follower counts) | `SCOUTKIT_BLIPBIRD_API_KEY` | Paid, per profile returned |
 | `youtube_search_channels` | YouTube Data API v3 | Search channels by keyword | `YOUTUBE_API_KEY` | Free within daily quota |
 | `youtube_channel_videos` | YouTube Data API v3 | List a channel's recent videos | `YOUTUBE_API_KEY` | Free within daily quota |
 | `youtube_discover_channels` | YouTube Data API v3 | Discover channels around a topic | `YOUTUBE_API_KEY` | Free within daily quota |
@@ -237,7 +239,7 @@ getTool("exa_search");    // a single tool by name
 
 Import the underlying client functions directly from `scoutkit` (or `scoutkit/clients`). Each takes a single options object and an optional `AbortSignal`, and returns a normalized, typed result.
 
-**Twitter / X** (`twitterapi.io`)
+**Twitter / X**
 - `searchTweets` — search recent tweets
 - `getUserLastTweets` — a user's latest tweets
 - `getListTweets` — tweets from a List

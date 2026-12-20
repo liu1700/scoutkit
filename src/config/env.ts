@@ -30,6 +30,8 @@ function readEnv(name: string): string | undefined {
 export interface ScoutkitConfig {
   /** twitterapi.io key. Env: TWITTERAPI_KEY (alias: TWITTER_API_KEY). */
   twitterApiKey?: string;
+  /** Opt in to paid X reads with a separate Scoutkit-specific credential. */
+  blipbirdApiKey?: string;
   /** YouTube Data API v3 key. Env: YOUTUBE_API_KEY. */
   youtubeApiKey?: string;
   /** Serper key. Env: SERPER_API_KEY. */
@@ -69,6 +71,7 @@ export function getConfig(): ScoutkitConfig {
   return {
     twitterApiKey:
       overrides.twitterApiKey ?? readEnv("TWITTERAPI_KEY") ?? readEnv("TWITTER_API_KEY"),
+    blipbirdApiKey: overrides.blipbirdApiKey ?? readEnv("SCOUTKIT_BLIPBIRD_API_KEY"),
     youtubeApiKey: overrides.youtubeApiKey ?? readEnv("YOUTUBE_API_KEY"),
     serperApiKey: overrides.serperApiKey ?? readEnv("SERPER_API_KEY"),
     exaApiKey: overrides.exaApiKey ?? readEnv("EXA_API_KEY"),
@@ -83,6 +86,7 @@ export function getConfig(): ScoutkitConfig {
 /** Map each config key to the env var name shown in error messages. */
 const ENV_NAME: Record<keyof ScoutkitConfig, string> = {
   twitterApiKey: "TWITTERAPI_KEY",
+  blipbirdApiKey: "SCOUTKIT_BLIPBIRD_API_KEY",
   youtubeApiKey: "YOUTUBE_API_KEY",
   serperApiKey: "SERPER_API_KEY",
   exaApiKey: "EXA_API_KEY",
